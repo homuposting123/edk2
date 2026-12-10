@@ -4,6 +4,14 @@ extern "C" {
 	#include <Library/RegisterFilterLib.h>
 }
 
+static BOOLEAN debug_serial_enabled = TRUE; // Each EFI image has its own instance.
+
+extern "C" VOID EFIAPI
+DebugPrintDisableSerial (VOID)
+{
+  debug_serial_enabled = FALSE;
+}
+
 static VOID
 debug_serial_write (
   IN CHAR8 *Buffer
@@ -55,7 +63,7 @@ DebugPrintMarker (
 {
   CHAR8  Buffer[MAX_DEBUG_MESSAGE_LENGTH]; 
   ASSERT (Format != NULL); 
-  if ((ErrorLevel & GetDebugPrintErrorLevel ()) == 0) {
+  if (!debug_serial_enabled || (ErrorLevel & GetDebugPrintErrorLevel ()) == 0) {
     return;
   } 
   if (BaseListMarker == NULL) {
